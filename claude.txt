@@ -461,3 +461,8 @@ widget, letras, temporizador de apagado, cola "reproducir a continuación".
             (Settings -> Pages -> Source: GitHub Actions) los hace el usuario
             a mano. Mientras no haya Release, la web usa descargas/RandMusic.apk.
             URL esperada del sitio: https://ebalcaza.github.io/randMusic/
+2026-11-29  SITIO PUBLICADO: https://ebalcaza.github.io/randMusic/ (Pages con
+            GitHub Actions). La 1ª ejecución falló (Pages aún no activado);
+            la 2ª (commit "Web: mostrar versión 1.3") OK. Verificado: página
+            200, textos 1.3, APK descargable con el mismo SHA-256 (3b5ea4ca…).
+            Cada push que toque web/** vuelve a publicar solo.
