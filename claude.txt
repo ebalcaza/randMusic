@@ -466,3 +466,9 @@ widget, letras, temporizador de apagado, cola "reproducir a continuación".
             la 2ª (commit "Web: mostrar versión 1.3") OK. Verificado: página
             200, textos 1.3, APK descargable con el mismo SHA-256 (3b5ea4ca…).
             Cada push que toque web/** vuelve a publicar solo.
+2026-11-29  VISTA PREVIA AL COMPARTIR (Open Graph + Twitter card) en
+            web/index.html: URLs absolutas, og:image =
+            assets/og-image.jpg (1200x630, 69 KB, generado con Edge headless
+            desde scripts/og-image.html), canonical, locale es_AR. Antes
+            og:image era el SVG relativo (WhatsApp no lo mostraba).
+            Documentado en docs/SITIO_WEB.md.

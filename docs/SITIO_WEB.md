@@ -27,3 +27,26 @@ al principio de `web/app.js`.
 
 Guía completa (Releases de GitHub, versiones nuevas, problemas comunes):
 **[PUBLICAR_APK.md](PUBLICAR_APK.md)**.
+
+## Vista previa al compartir (WhatsApp, Facebook, Telegram…)
+
+Cuando alguien comparte el link, la app arma una "tarjeta" con imagen, título y
+descripción. Sale de las etiquetas `og:*` y `twitter:*` del `<head>` de
+`web/index.html`.
+
+- **Imagen:** `web/assets/og-image.jpg`, 1200×630, menos de 300 KB, en JPG o
+  PNG. No sirve SVG porque WhatsApp no lo muestra.
+- **URLs absolutas:** `og:image` y `og:url` tienen que empezar con
+  `https://ebalcaza.github.io/randMusic/`.
+- **Cambiar la imagen:**
+  1. Editá `scripts/og-image.html`.
+  2. Sacale una captura con Edge desde PowerShell:
+     ```
+     & "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless=new --hide-scrollbars --force-device-scale-factor=1 --window-size=1200,630 --screenshot="$PWD\og.png" "file:///$PWD/scripts/og-image.html"
+     ```
+  3. Pasala a JPG y guardala con **otro nombre**, por ejemplo `og-image-2.jpg`.
+     Las apps guardan la vista previa vieja durante días.
+  4. Actualizá el nombre en las etiquetas `og:image`, `og:image:secure_url` y
+     `twitter:image`.
+- **Probar:** https://developers.facebook.com/tools/debug/ (botón "Scrape
+  Again" para refrescar la vista de Facebook y WhatsApp) o https://www.opengraph.xyz/
