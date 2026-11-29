@@ -453,3 +453,11 @@ widget, letras, temporizador de apagado, cola "reproducir a continuación".
             en "Siempre a mano", intro menciona videos. APK nuevo ya en
             web\descargas\. NO hay repositorio git en la carpeta: el sitio
             online (GitHub Pages) NO se actualizó; hay que subir los cambios.
+2026-11-29  SUBIDO A GITHUB: https://github.com/ebalcaza/randMusic (público,
+            rama main, primer commit). git init en esta carpeta; 1.txt (datos
+            del repo) agregado a .gitignore. Secretos NO subidos (.jks,
+            keystore.properties, LLAVE-FIRMA.md, local.properties).
+            No hay "gh" instalado: el Release v1.3 y activar Pages
+            (Settings -> Pages -> Source: GitHub Actions) los hace el usuario
+            a mano. Mientras no haya Release, la web usa descargas/RandMusic.apk.
+            URL esperada del sitio: https://ebalcaza.github.io/randMusic/
