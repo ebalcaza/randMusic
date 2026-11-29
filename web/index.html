@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RandMusic — Tu música, mezclada de verdad</title>
+  <meta name="description" content="RandMusic es un reproductor de música para Android: aleatorio que nunca repite la misma mezcla, colores personalizables, visualizador, ecualizador y sin anuncios.">
+  <meta name="theme-color" content="#0B0F0D">
+  <meta property="og:title" content="RandMusic — Tu música, mezclada de verdad">
+  <meta property="og:description" content="Reproductor de música para Android, gratis, liviano y sin anuncios.">
+  <meta property="og:image" content="assets/logo.svg">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Fondo de mosaico musical (igual idea que en la app) -->
+  <div class="mosaic" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="brand" href="#inicio">
+      <img src="assets/logo.svg" alt="" width="36" height="36">
+      <span>RandMusic</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#caracteristicas">Características</a>
+      <a href="#aleatorio">Aleatorio</a>
+      <a href="#temas">Temas</a>
+      <a href="#instalar">Instalar</a>
+    </nav>
+    <a class="btn btn-small" href="descargas/RandMusic.apk" data-download download>Descargar</a>
+  </header>
+
+  <main>
+    <!-- ============ PORTADA ============ -->
+    <section class="hero" id="inicio">
+      <div class="hero-text">
+        <p class="eyebrow">Reproductor de música para Android</p>
+        <h1>Tu música,<br><span class="grad">mezclada de verdad.</span></h1>
+        <p class="lead">
+          RandMusic organiza la música que ya tenés en el teléfono y la reproduce
+          como a vos te gusta: con un aleatorio que nunca repite la misma mezcla,
+          colores a tu medida, visualizador, ecualizador y también tus videos.
+        </p>
+        <div class="hero-cta">
+          <a class="btn" href="descargas/RandMusic.apk" data-download download>
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></svg>
+            Descargar para Android
+          </a>
+          <a class="btn btn-ghost" href="#caracteristicas">Ver características</a>
+        </div>
+        <ul class="facts">
+          <li>Gratis</li><li>Sin anuncios</li><li>Sin internet</li><li>Android 8.0+</li><li>~3 MB</li>
+        </ul>
+      </div>
+
+      <!-- Teléfono de muestra: se pinta con el tema elegido abajo -->
+      <div class="phone-wrap">
+        <div class="phone" id="phone">
+          <div class="phone-screen">
+            <div class="ph-top"><strong>RandMusic</strong><span>⋮</span></div>
+            <div class="ph-panel ph-visual">
+              <div class="bars" id="bars"></div>
+            </div>
+            <div class="ph-panel ph-song">
+              <strong>Canción favorita</strong>
+              <span>Tu artista · Tu álbum</span>
+              <div class="ph-progress"><i></i></div>
+            </div>
+            <div class="ph-panel ph-controls">
+              <span class="ph-ic">⏮</span>
+              <span class="ph-play">▶</span>
+              <span class="ph-ic">⏭</span>
+            </div>
+            <div class="ph-panel ph-tiles">
+              <span>Canciones</span><span>Álbumes</span><span>Artistas</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CARACTERÍSTICAS ============ -->
+    <section id="caracteristicas" class="section">
+      <h2>¿Por qué RandMusic?</h2>
+      <p class="section-lead">Todo lo que esperás de un reproductor, más los detalles que hacen la diferencia.</p>
+      <div class="grid">
+        <article class="card">
+          <div class="card-icon">🔀</div>
+          <h3>Aleatorio que no se repite</h3>
+          <p>Cada vez que activás el modo aleatorio se arma una mezcla <b>nueva</b>. La canción que suena sigue sonando y el resto se vuelve a mezclar: tu música nunca suena dos veces en el mismo orden.</p>
+        </article>
+        <article class="card">
+          <div class="card-icon">🎨</div>
+          <h3>Tus colores</h3>
+          <p>7 temas listos (Oscuro, Claro, Rojo, Azul, Verde, Amarillo y Rosa) y un <b>tema personalizado</b>: elegís 5 colores (o los generás <b>al azar</b>) y RandMusic arma el resto de la interfaz.</p>
+        </article>
+        <article class="card">
+          <div class="card-icon">〰️</div>
+          <h3>Visualizador</h3>
+          <p>Ondas o barras que se mueven al ritmo de lo que escuchás, o la portada del disco. Vos elegís.</p>
+        </article>
+        <article class="card">
+          <div class="card-icon">🎚️</div>
+          <h3>Ecualizador</h3>
+          <p>Ajustes listos (Rock, Pop, Jazz, Clásica, Electrónica, Hip-Hop, Voces…), bandas para crear el tuyo, refuerzo de graves y un <b>amplificador</b> para que suene más fuerte que el máximo del teléfono.</p>
+        </article>
+        <article class="card">
+          <div class="card-icon">💿</div>
+          <h3>Tu biblioteca, ordenada</h3>
+          <p>Encontrá todo por canción, álbum, artista o género, y armá tus propias listas de reproducción y sumá <b>carpetas de música</b> que el teléfono no encuentra solo.</p>
+        </article>
+        <article class="card">
+          <div class="card-icon">🔒</div>
+          <h3>Privada y liviana</h3>
+          <p>No usa internet, no pide cuentas y no muestra anuncios. Pesa unos 3 MB y funciona con mp3, flac, wav, ogg, m4a, aac, opus y hasta <b>DSD</b> (.dsf/.dff).</p>
+        </article>
+        <article class="card">
+          <div class="card-icon">🔔</div>
+          <h3>Siempre a mano</h3>
+          <p>Seguí escuchando con la pantalla apagada y controlá la música desde la notificación o la <b>pantalla de bloqueo</b>: portada, artista, álbum y año, con botones de aleatorio y repetir.</p>
+        </article>
+        <article class="card">
+          <div class="card-icon">🎬</div>
+          <h3>También tus videos</h3>
+          <p>Mirá los videos del teléfono ordenados de la A a la Z o por carpeta, con miniaturas. Pantalla completa que gira sola, doble toque para adelantar o atrasar 10 segundos y cambio de velocidad. La música se pausa sola cuando empieza un video.</p>
+        </article>
+        <article class="card">
+          <div class="card-icon">🪟</div>
+          <h3>Diseño cuidado</h3>
+          <p>Recuadros de vidrio esmerilado y un fondo de mosaico musical que hace resaltar lo importante.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ DEMO ALEATORIO ============ -->
+    <section id="aleatorio" class="section split">
+      <div>
+        <h2>Probá el aleatorio</h2>
+        <p class="section-lead">
+          Muchos reproductores arman una sola mezcla y la repiten. RandMusic
+          genera una <b>nueva</b> cada vez, empezando por una canción distinta.
+          Tocá el botón y fijate: nunca sale el mismo orden dos veces seguidas.
+        </p>
+        <button class="btn" id="shuffle-btn" type="button">🔀 Mezclar de nuevo</button>
+        <p class="muted" id="shuffle-count">Mezclas generadas: 0</p>
+      </div>
+      <ol class="playlist" id="playlist" aria-live="polite"></ol>
+    </section>
+
+    <!-- ============ TEMAS ============ -->
+    <section id="temas" class="section">
+      <h2>Elegí tus colores</h2>
+      <p class="section-lead">Tocá un tema y mirá cómo cambia el teléfono de arriba. O armá el tuyo con 5 colores.</p>
+      <div class="themes" id="themes"></div>
+      <div class="custom-picker card">
+        <h3>Tema personalizado</h3>
+        <p class="muted">Así funciona en la app: elegís estos 5 colores.</p>
+        <div class="pickers" id="pickers"></div>
+      </div>
+    </section>
+
+    <!-- ============ INSTALAR ============ -->
+    <section id="instalar" class="section">
+      <h2>Instalala en 3 pasos</h2>
+      <div class="steps">
+        <div class="card step">
+          <span class="step-n">1</span>
+          <h3>Descargá</h3>
+          <p>Tocá <b>Descargar</b> desde tu teléfono Android. Se baja el archivo <code>RandMusic.apk</code>.</p>
+        </div>
+        <div class="card step">
+          <span class="step-n">2</span>
+          <h3>Permití la instalación</h3>
+          <p>Abrí el archivo. Si Android lo pide, activá <b>“Permitir de esta fuente”</b>. Si aparece Play Protect, tocá <b>“Instalar de todas formas”</b>.</p>
+        </div>
+        <div class="card step">
+          <span class="step-n">3</span>
+          <h3>A escuchar</h3>
+          <p>Abrí RandMusic y aceptá el permiso de <b>música y audio</b>. El de micrófono es opcional: solo hace que el visualizador siga la música (no graba nada).</p>
+        </div>
+      </div>
+      <div class="cta-final">
+        <a class="btn" href="descargas/RandMusic.apk" data-download download>Descargar RandMusic</a>
+        <p class="muted">Requiere Android 8.0 o superior.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <img src="assets/logo.svg" alt="" width="24" height="24">
+    <span>RandMusic · Hecho con 🎵</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

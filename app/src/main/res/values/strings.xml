@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textos fijos de la app. TIP: para traducir la app a otro idioma,
+     creá res/values-en/strings.xml con las mismas claves. -->
+<resources>
+    <string name="app_name">RandMusic</string>
+    <string name="notification_channel">Reproducción de música</string>
+</resources>

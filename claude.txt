@@ -1,0 +1,455 @@
+=====================================================================
+CLAUDE.TXT — NOTAS TÉCNICAS DEL PROYECTO (leer ESTO antes de tocar código)
+=====================================================================
+Objetivo: retomar el trabajo en otra sesión SIN releer todo el código.
+Mantener actualizado: al hacer un cambio, anotarlo en "HISTORIAL".
+Requisitos originales: reproductorMusica1.txt (en esta carpeta).
+
+---------------------------------------------------------------------
+1. QUÉ ES
+---------------------------------------------------------------------
+Reproductor de música Android (Kotlin + Jetpack Compose), minSdk 26,
+targetSdk/compileSdk 35. Paquete/applicationId: com.reproductor.musica
+Lee la música con MediaStore, reproduce con Media3/ExoPlayer en un
+MediaSessionService, listas propias en Room, preferencias en DataStore.
+Idioma de la UI y de los comentarios: español (rioplatense, "vos").
+
+---------------------------------------------------------------------
+2. ARQUITECTURA (Clean Architecture, 4 módulos Gradle)
+---------------------------------------------------------------------
+  :app ──► :data ──► :domain
+  :app ──► :player ─► :domain
+  :domain = Kotlin JVM puro (sin Android). api(coroutines-core).
+  :data, :player = android library. :app = application (Compose).
+  Regla: la UI solo usa interfaces de domain + casos de uso. Las clases
+  concretas de data/player SOLO aparecen en app/di/AppContainer.kt.
+
+Versiones (gradle/libs.versions.toml): AGP 8.7.3, Kotlin 2.0.21,
+KSP 2.0.21-1.0.28, Compose BOM 2024.12.01, Media3 1.5.1, Room 2.6.1,
+DataStore 1.1.1, Coil 2.7.0, Navigation 2.8.5, Lifecycle 2.8.7,
+Coroutines 1.9.0. Gradle wrapper 8.11.1. JDK 17.
+
+---------------------------------------------------------------------
+3. MAPA DE ARCHIVOS (ruta base de paquetes: com/reproductor/musica)
+---------------------------------------------------------------------
+domain/src/main/kotlin/.../domain/
+  model/Music.kt         Song(uri/artUri son String), Album, Artist, Genre,
+                         Playlist(songIds), PlaylistWithSongs, Library(songsById)
+                         Song.UNKNOWN = "Desconocido"
+  model/Playback.kt      RepeatMode(OFF→ALL→ONE, .next()), NowPlaying,
+                         PlaybackState, VisualizerFrame(waveform -1..1,
+                         spectrum 0..1), VolumeState
+  model/Settings.kt      VisualizerMode(WAVE,BARS,ALBUM_ART), Settings
+                         (themeKey="dark", visualizerMode, eqEnabled,
+                         eqPresetKey, eqCustomLevels mB, bassBoost 0..1000)
+  model/Equalizer.kt     EqualizerCapabilities, EqualizerPreset(curva Hz→dB,
+                         interpolación log), EqualizerPresets (ALL, CUSTOM_KEY
+                         ="custom", resolveLevels(settings,caps) = ÚNICA regla
+                         de niveles, formatHz)
+  repository/Repositories.kt  interfaces MusicRepository(library StateFlow,
+                         isLoading, refresh), PlaylistRepository, SettingsRepository
+  player/PlayerContracts.kt   interfaces MusicPlayer(state, setQueue, play,
+                         pause, stop, next, previous, seekTo, seekBy,
+                         setShuffleEnabled, reshuffle, setRepeatMode),
+                         AudioEffectsController(capabilities, setEqualizerEnabled,
+                         setBandLevels, setBassBoost, visualizerFrames()),
+                         VolumeController(volume, setVolume, refresh)
+  usecase/LibraryUseCases.kt   ObserveLibrary, RefreshLibrary
+  usecase/PlaylistUseCases.kt  ObservePlaylists(combina con library), Create
+                         (vacío→"Nueva lista"), Rename, Delete, AddSongs,
+                         RemoveSong + fachada PlaylistUseCases
+  usecase/PlaybackUseCases.kt  PlaySongs(songs,startIndex?,shuffle?),
+                         ToggleShuffle (al activar SIEMPRE reshuffle),
+                         CycleRepeatMode, TogglePlayPause
+  usecase/EqualizerUseCases.kt SyncAudioEffects (observa settings+caps y
+                         aplica al hardware; se lanza en AppContainer.start()),
+                         SelectEqualizerPreset, SetEqualizerBand (→ custom)
+  library/LibraryOrganizer.kt  orden alfabético Collator es PRIMARY;
+                         álbum: por pista, artista más frecuente, year=max
+  audio/SpectrumAnalyzer.kt    toWaveform(bytes u8), toBars(fft, 32 barras log)
+  audio/dsd/DsdFormat.kt       DsdContainer(DSF/DFF, mime audio/x-dsf|x-dff),
+                         DsdInfo, AudioTags (portada = posición+largo), ByteSource
+                         (lectura con posición), DsdParser (sniff/parse/readTags)
+  audio/dsd/Id3Reader.kt       ID3v2.2/2.3/2.4 mínimo (TIT2,TPE1,TALB,TCON,TYER/TDRC,
+                         TRCK, APIC); unsync → lee todo y descarta portada
+  audio/dsd/DsdToPcmConverter.kt  FIR Blackman 16*d bytes, tabla por byte
+                         (estilo dsd2pcm); d = bytes por muestra (DSD64→4);
+                         salida 88.2k (96k familia 48k); gain 1.5; reset() con 0x69
+  model/Video.kt (fix3)  Video(qualityLabel), VideoFolder, VideoLibrary,
+                         VideoPlaybackState(aspectRatio, SPEEDS 0.5..2)
+  library/VideoOrganizer.kt  videos A-Z Collator; carpetas A-Z, dentro más
+                         nuevos primero (dateAddedSec desc); nextSpeed()
+  usecase/VideoUseCases.kt  ObserveVideos, RefreshVideos, PlayVideos (PAUSA la
+                         música), ToggleVideoPlayPause, CycleVideoSpeed + fachada
+                         VideoUseCases. Contratos nuevos: VideoRepository
+                         (Repositories.kt), VideoPlayer (PlayerContracts.kt)
+domain/src/test/.../VideoTest.kt  4 tests (orden, pausa música, velocidad, calidad)
+domain/src/test/.../DsdTest.kt  7 tests (sigma-delta → seno 1 kHz, DSF/DFF sintéticos)
+domain/src/test/.../DomainTest.kt  6 tests (FakePlayer). gradlew :domain:test
+
+data/src/main/java/.../data/
+  DataModule.kt          fábrica: musicRepository, playlistRepository,
+                         settingsRepository (Room "reproductor.db")
+  local/DsdDataSource.kt  recorre carpetas SAF (Settings.musicFolders) buscando
+                         .dsf/.dff; enrich() completa DSD que vengan de MediaStore;
+                         ids = FNV-1a NEGATIVO (stableId) para no chocar con MediaStore;
+                         portadas → cacheDir/dsd_art/{hash álbum}.img (file://)
+  local/MediaStoreDataSource.kt  query IS_MUSIC y DURATION>=10s (OR *.dsf/*.dff
+                         por DISPLAY_NAME → dsd.enrich); GENRE col
+                         en API30+, tabla Genres en <30; artUri =
+                         content://media/external/audio/albumart/{albumId}
+  repository/MediaStoreMusicRepository.kt  Mutex, Dispatchers.IO,
+                         SecurityException → Library vacía
+  db/AppDatabase.kt      v1, tablas playlists(id,name) y playlist_songs
+                         (playlistId,songId,position; PK compuesta; CASCADE).
+                         PlaylistDao es abstract class (appendSongs @Transaction)
+  repository/RoomPlaylistRepository.kt  mapper entity→Playlist
+  prefs/DataStoreSettingsRepository.kt  DataStore "ajustes"; keys theme,
+                         visualizer, eq_enabled, eq_preset, eq_custom(csv), bass_boost
+  local/MediaStoreVideoDataSource.kt + repository/MediaStoreVideoRepository.kt
+                         (fix3) tabla Video de MediaStore; folder = BUCKET_DISPLAY_NAME
+                         (vacío → "Otros"); título vacío → nombre sin extensión;
+                         SecurityException → VideoLibrary vacía. DataModule.videoRepository
+  AndroidManifest.xml    READ_MEDIA_AUDIO, READ_MEDIA_VIDEO, READ_EXTERNAL_STORAGE(max 32)
+
+player/src/main/java/.../player/
+  PlayerModule.kt        SINGLETON get(context): musicPlayer, audioEffects,
+                         volumeController; effectsImpl internal (lo usa el servicio)
+  service/PlaybackService.kt  MediaSessionService + ExoPlayer; genera
+                         audioSessionId propio → effectsImpl.attach(id);
+                         CMD_RESHUFFLE custom command → DefaultShuffleOrder
+                         con actual primero; onAddMediaItems restaura uri
+                         desde requestMetadata.mediaUri; sessionActivity =
+                         launch intent del paquete
+                         BLOQUEO (2026-11-29): setCustomLayout(lockScreenButtons)
+                         = Aleatorio + Repetir (CommandButton.ICON_*), comandos
+                         CMD_TOGGLE_SHUFFLE / CMD_CYCLE_REPEAT (en CUSTOM_COMMANDS),
+                         listener refresca íconos; setBitmapLoader(Cache(Fallback
+                         ArtworkLoader(DataSourceBitmapLoader))); notificación con
+                         setSmallIcon(ic_stat_randmusic)
+  service/FallbackArtworkLoader.kt  DECORATOR de BitmapLoader: sin portada →
+                         res/drawable/player_default_artwork.xml (copia del CD)
+  res/drawable/          player_default_artwork.xml, ic_stat_randmusic.xml
+  dsd/DsdExtractor.kt    Extractor ExoPlayer: DSD → PCM 24 bit (AUDIO_RAW);
+                         FACTORY = DsdExtractor + DefaultExtractorsFactory (en
+                         PlaybackService vía DefaultMediaSourceFactory); SeekMap
+                         aritmético (DSF por bloque 4096, DFF por 1024 B/canal)
+  controller/Media3MusicPlayer.kt  MediaController async; cola "pending"
+                         hasta conectar; publica PlaybackState; ticker 500ms
+                         mientras suena; mediaId = song.id
+                         Metadata: artist = "Artista · Álbum · Año" (para el
+                         bloqueo); artista REAL en extras EXTRA_ARTIST (publishState
+                         lo lee de ahí); + albumArtist, genre, releaseYear, trackNumber
+  effects/AndroidAudioEffects.kt  Equalizer/BassBoost(prio 0); caps con
+                         centerFreq/1000; visualizerFrames = sessionId
+                         .flatMapLatest{callbackFlow Visualizer}; requiere
+                         RECORD_AUDIO (si no, emptyFlow)
+  volume/AndroidVolumeController.kt STREAM_MUSIC + ContentObserver
+  video/ExoVideoPlayer.kt (fix3) VideoPlayer + interfaz VideoSurfaceBinder
+                         (setSurfaceView). ExoPlayer PROPIO (no el servicio), se
+                         crea en setQueue y se destruye en release(); CONTENT_TYPE
+                         _MOVIE + foco de audio; ticker 250ms; errores → texto.
+                         PlayerModule.videoPlayer / videoSurface (misma instancia)
+  AndroidManifest.xml    service + permisos RECORD_AUDIO, FOREGROUND_SERVICE(
+                         _MEDIA_PLAYBACK), POST_NOTIFICATIONS, WAKE_LOCK,
+                         MODIFY_AUDIO_SETTINGS
+
+app/src/main/java/.../
+  MusicApp.kt            crea AppContainer y llama start()
+  MainActivity.kt        permisos al inicio (audio, notif, RECORD_AUDIO),
+                         tema → MusicTheme, enableEdgeToEdge según paleta,
+                         onResume refresca volumen; canVisualize state
+  di/AppContainer.kt     composition root: DataModule + PlayerModule.get +
+                         casos de uso (lazy)
+  ui/AppViewModelProvider.kt  viewModelFactory con initializers (Player,
+                         Library, Playlists, Equalizer, Settings)
+  ui/navigation/Routes.kt     rutas (player=start, songs, albums, artists,
+                         genres, playlists, equalizer, themes, album/{albumId},
+                         artist/{name}, genre/{name} [Uri.encode],
+                         playlist/{playlistId}, playlist/{id}/add)
+  ui/navigation/AppNavHost.kt crea PlayerVM/LibraryVM/PlaylistsVM (scope
+                         activity), arma LibraryScreenCommon (miniPlayer,
+                         play, PlaylistActions) y todas las rutas
+  ui/theme/AppPalettes.kt     AppPalette (key,name,isDark,background,surface,
+                         rowEven,rowOdd,primary,onPrimary,complementary,text,
+                         textSecondary,backgroundGradient,visualizerGradient)
+                         DARK(default),LIGHT,RED,BLUE,GREEN,YELLOW,PINK; byKey
+  ui/theme/Theme.kt      LocalPalette, MusicTheme(palette) → Material3 scheme,
+                         backgroundBrush, accentBrush
+  ui/components/Common.kt     GradientScreen, AppTopBar, alternatingRowColor,
+                         EmptyState, formatDuration
+  ui/components/AlbumArt.kt   Coil AsyncImage, fallback R.drawable.ic_cd_default
+  ui/components/SongRow.kt    # / título / artista / duración, fondo alternado
+  ui/components/MiniPlayer.kt, Dialogs.kt (TextInput, Confirm, AddToPlaylist)
+  ui/components/visualizer/VisualizerRenderers.kt  STRATEGY: WaveRenderer,
+                         BarsRenderer, VisualizerRenderers.forMode
+  ui/components/visualizer/VisualizerView.kt  recolecta frames con
+                         flowWithLifecycle, suavizado barras *0.82, idle anim
+  ui/screens/player/     PlayerViewModel (PlayerUiState, SEEK_STEP_MS=10s,
+                         play()), PlayerScreen (PlayerNavigation)
+  ui/screens/library/    LibraryViewModel, SongList.kt (LibraryScaffold,
+                         PlaylistActions, SongList, GroupRow, GradientIcon),
+                         LibraryScreens.kt (Songs, Albums, Artists, Genres,
+                         AlbumDetail, SongCollection, LibraryScreenCommon)
+  ui/screens/playlists/  PlaylistsViewModel, PlaylistScreens.kt (Playlists,
+                         PlaylistDetail, AddSongsScreen con buscador)
+  ui/screens/equalizer/  EqualizerViewModel (EqualizerUiState, BandUi),
+                         EqualizerScreen (FlowRow presets, sliders guardan al soltar)
+  ui/screens/folders/MusicFoldersScreen.kt  ruta "folders" (ícono carpeta en
+                         Canciones): OpenDocumentTree + takePersistableUriPermission;
+                         LibraryViewModel.musicFolders/addFolder/removeFolder
+  ui/screens/settings/   SettingsViewModel (themeKey), ThemesScreen (grid)
+  ui/screens/video/ (fix3) VideoViewModel (SEEK_STEP_MS, onClosePlayer=release),
+                         VideoLibraryScreens.kt (VideosScreen chips Todos/Carpetas,
+                         VideoFolderScreen, miniatura Coil, permiso, formatSize),
+                         VideoPlayerScreen (SurfaceView en AndroidView, aspectRatio,
+                         oculta barras, orientación auto/⟳, doble toque ±10s,
+                         controles 3s, velocidad, repetir, pausa en ON_STOP;
+                         onDispose restaura PORTRAIT + release). Rutas videos,
+                         videos/folder/{name}, videos/player. Tile "Videos" en
+                         PlayerScreen (Colaborar pasó a una 3ra fila).
+                         MusicApp = ImageLoaderFactory con VideoFrameDecoder (coil-video)
+  res/drawable/ic_cd_default.xml (CD por defecto DETALLADO: degradés aapt,
+                         tornasol "sweep", surcos, reflejos, centro transparente,
+                         nota verde; COPIA en player/.../player_default_artwork.xml
+                         — mantener ambos iguales), ic_launcher_foreground.xml
+  res/mipmap-anydpi-v26/ic_launcher.xml, values/{strings,colors,themes}.xml
+
+Raíz: settings.gradle.kts, build.gradle.kts, gradle.properties,
+gradle/libs.versions.toml, gradlew(.bat), scripts/compilar-apk.ps1,
+scripts/crear-keystore.ps1, .gitignore, README.md, docs/*.md
+Firma: app/build.gradle.kts lee keystore.properties si existe; si no,
+release se firma con debug. Salida: instalador/ReproductorMusica.apk
+
+---------------------------------------------------------------------
+4. DECISIONES Y DETALLES NO OBVIOS
+---------------------------------------------------------------------
+- Aleatorio "siempre distinto": no alcanza con shuffleModeEnabled de
+  ExoPlayer (no remezcla al reactivar). Se usa comando CMD_RESHUFFLE que
+  crea DefaultShuffleOrder(int[], seed) con la canción actual primera.
+- MediaItems enviados desde MediaController pierden localConfiguration:
+  por eso se manda la uri en RequestMetadata.mediaUri y el servicio la
+  restaura en onAddMediaItems.
+- Ecualizador: la UI SOLO escribe DataStore; SyncAudioEffectsUseCase
+  aplica. EqualizerPresets.resolveLevels es la única regla de niveles.
+- PlayerModule es singleton porque el servicio (creado por Android) y la
+  UI deben compartir AndroidAudioEffects (mismo audioSessionId).
+- Visualizer exige RECORD_AUDIO. Sin permiso: animación idle. La vista
+  pasa frames=null si !canVisualize; al conceder, LaunchedEffect re-colecta.
+- "Anterior" usa seekToPrevious (reinicia si >3s). "Stop" = pause+seek 0.
+- Volumen = volumen de sistema STREAM_MUSIC (no volumen interno del player).
+- Géneros: columna GENRE solo API 30+; en <30 se recorre Genres.Members.
+- TRACK de MediaStore viene como 1003 (disco*1000+pista) → % 1000.
+- Año de álbum = max(year) de sus canciones; 0 = no se muestra.
+- Compose: pantallas "stateless" que reciben estado + callbacks.
+- Video (fix3): ExoPlayer aparte del servicio de música. VideoSurfaceBinder
+  es la ÚNICA pieza de :player que llega a la UI (AppContainer.videoSurface).
+  Activity con configChanges (orientation|screenSize|...) → girar no la recrea.
+- Bloqueo: Android 13+ solo muestra título + artista → por eso el "artist"
+  de la sesión es compuesto. NO leer md.artist en la app: usar extras.
+  Aleatorio del bloqueo repite en el servicio la regla de ToggleShuffleUseCase
+  (al activar → reshuffle); si cambia esa regla, cambiar ambos lugares.
+- Radio FM/AM: el usuario la DESCARTÓ (2026-11-29) tras explicarle que Android
+  no expone el sintonizador FM a apps comunes y casi no hay teléfonos con AM.
+  No volver a proponerla salvo que la pida.
+
+---------------------------------------------------------------------
+5. CÓMO COMPILAR
+---------------------------------------------------------------------
+gradlew :domain:test           (no necesita Android SDK)
+gradlew :app:assembleRelease   (necesita SDK: local.properties sdk.dir=...
+                                y licencias aceptadas)
+scripts\compilar-apk.ps1       tests + APK + copia a instalador\
+En la sesión de creación se usó un JDK/SDK/Gradle portable en el
+scratchpad temporal (puede haber sido borrado). Si no existe: usar
+Android Studio (trae JDK en "jbr" y SDK en %LOCALAPPDATA%\Android\Sdk).
+
+---------------------------------------------------------------------
+6. ESTADO / PENDIENTES
+---------------------------------------------------------------------
+[x] Código de las 4 capas, comentado.
+[x] Documentación docs/*.md + README.md.
+[x] :domain compila y 6 tests pasan (2026-11-24).
+[x] :data/:player/:app compilan SIN errores (assembleDebug OK 2026-11-25).
+[x] instalador\ReproductorMusica-debug.apk (21 MB, firmado con llave debug;
+    se instala bien en cualquier teléfono, solo es más grande).
+[x] APK release instalador\ReproductorMusica.apk (2.6 MB, R8 + shrink OK
+    2026-11-25). Firmado con LLAVE PROPIA reproductor-release.jks
+    (alias "reproductor", PKCS12; contraseña en keystore.properties,
+    ambos en .gitignore). SHA-256 cert: 331d6eac...3d12a41.
+    Usar SIEMPRE esta llave para futuras versiones.
+    Con poca RAM compilar con --no-daemon.
+[ ] Probar en un teléfono real.
+Ideas futuras: búsqueda global, reordenar canciones en listas (drag),
+widget, letras, temporizador de apagado, cola "reproducir a continuación".
+
+---------------------------------------------------------------------
+7. HISTORIAL DE CAMBIOS
+---------------------------------------------------------------------
+2026-11-24  Creación inicial. Se reestructuró a 4 módulos (Clean
+            Architecture + patrones) a pedido del usuario.
+2026-11-25  SDK instalado (licencias aceptadas por el usuario).
+            local.properties: usar barras "/" en sdk.dir (con "\" escapadas
+            fallaba). gradle.properties: -Xmx2g, Kotlin in-process,
+            workers.max=2 (la PC se quedaba sin RAM). assembleDebug OK;
+            APK debug copiado a instalador\. Release pendiente (R8).
+            El usuario habla español: responder SIEMPRE en español.
+2026-11-25  assembleRelease OK (--no-daemon, JDK/SDK/gradle-home portables
+            en el scratchpad tools\ de la sesión anterior). Copiado a
+            instalador\ReproductorMusica.apk (2.6 MB, llave debug).
+2026-11-25  Llave propia creada con keytool (el script crear-keystore.ps1
+            usa Read-Host y no corre sin consola interactiva). Release
+            recompilado y firmado con ella.
+2026-11-26  Nombre visible "RandMusic" (app_name, título PlayerScreen vía
+            stringResource, Theme.RandMusic, rootProject.name, README,
+            docs; APK de salida instalador\RandMusic.apk). applicationId y
+            paquetes siguen com.reproductor.musica (para poder actualizar).
+            Logo nuevo: drawable/ic_launcher_background.xml (degradé
+            #1DB954→#0B4F6C) + ic_launcher_foreground.xml (flechas aleatorio
+            que nacen de 2 notas, blanco) + <monochrome>. Versión 1.1 (code 2).
+            SIN COMPILAR todavía: el usuario tiene más cambios pendientes.
+2026-11-26  fix1.txt (pedido del usuario):
+            * Tema PERSONALIZADO de 5 colores (Fondo, Paneles, Principal,
+              Acento, Texto). Settings.customColors (ARGB Long) +
+              CUSTOM_THEME="custom"; SettingsRepository.setCustomTheme guarda
+              colores y activa el tema (DataStore "custom_colors", hex).
+              AppPalettes.custom()/resolve() derivan el resto (filas = mezcla
+              fondo/paneles, onPrimary por luminancia, degradés).
+              SettingsViewModel.palette (StateFlow) la usa MainActivity.
+              Pantalla CustomThemeScreen (ruta themes/custom): vista previa en
+              vivo, 5 casillas, sliders tono/intensidad/brillo, colores
+              rápidos, aviso de poco contraste (WCAG < 4.5).
+            * Estilos: ui/components/Glass.kt → MusicMosaic (fondo degradé +
+              íconos musicales en grilla pseudoaleatoria fija, seed por
+              pantalla) y GlassPanel (recuadro translúcido + borde; en
+              Android 12+ redibuja el fondo detrás y lo desenfoca con
+              Modifier.blur → vidrio esmerilado real; <12 solo translúcido).
+              GradientScreen(mosaicSeed) provee LocalMosaic. Filas de listas
+              translúcidas. Recuadros: Player (visualizador / canción+progreso
+              / controles+volumen / "Tu música"), listas (LibraryScaffold),
+              MiniPlayer flotante, Ecualizador (3 recuadros).
+            * Sitio web en web/ (index.html, styles.css, app.js, assets/logo.svg,
+              descargas/RandMusic.apk) + .github/workflows/pages.yml (publica
+              web/ en GitHub Pages). compilar-apk.ps1 copia el APK a
+              web\descargas. Instrucciones: docs/SITIO_WEB.md.
+            Compila OK (compileDebugKotlin + domain:test). APK release AÚN NO
+            generado (el usuario pidió esperar).
+2026-11-26  AMPLIFICADOR de volumen (pedido: "otro reproductor suena más
+            fuerte"). LoudnessEnhancer en AndroidAudioEffects (misma sesión).
+            Settings.loudnessGain mB 0..MAX_LOUDNESS_GAIN(1000=+10 dB),
+            DataStore "loudness_gain", contrato setLoudnessGain,
+            EqualizerCapabilities.loudnessSupported. Sync lo aplica SIN
+            depender de eqEnabled. UI: recuadro "Amplificador de volumen"
+            arriba en EqualizerScreen (pasos 0.5 dB, <0.5 = apagado, aviso
+            de distorsión > +6 dB). Compila OK.
+2026-11-26  Web: demo "Mezclar de nuevo" mezcla TODA la lista (como el botón
+            Aleatorio de una lista) y nunca repite la 1ra canción.
+            DOWNLOAD_URL en web/app.js = único lugar del link de descarga
+            (links con atributo data-download).
+2026-11-26  Documentación para desarrolladores: docs/GUIA_DESARROLLADOR.md
+            (entrada: ruta de lectura, convenciones, checklist), GLOSARIO.md,
+            PUBLICAR_APK.md (Releases de GitHub + Pages), ARQUITECTURA.md
+            reescrita (flujos paso a paso, decisiones), FUNCIONALIDADES y
+            GUIA_DE_CAMBIOS actualizadas. Comentarios agregados en Dialogs,
+            PlaylistScreens, ViewModels, repos de :data, Media3MusicPlayer,
+            VisualizerView, AppNavHost.
+2026-11-26  fix2.txt:
+            * COLABORAR: domain/donation/Cbu.kt (validar dígitos verificadores
+              pesos 7139713 / 3971397139713, partes, formato, CVU="000…") +
+              CbuTest. ui/screens/donate/DonationInfo.kt = DATOS EDITABLES
+              (HOLDER, CBU, ALIAS, BANK, CUIT; CBU en ceros = "datos de
+              ejemplo"). DonateScreen: copiar/compartir, explicación del CBU,
+              pasos, monto libre, seguridad. Acceso: ♥ en barra superior y
+              mosaico "Colaborar" en "Tu música". Ruta "donate".
+            * COLORES AL AZAR: AppPalettes.randomCustomColors() (tono base +
+              acento compl./triádico/análogo; readableOn asegura contraste ≥3
+              para principal/acento; texto ≥11 verificado por simulación).
+              Botón en CustomThemeScreen + interruptor "Modo aleatorio"
+              (Settings.randomColorsOnStart, DataStore
+              "random_colors_on_start"; SettingsViewModel.init aplica colores
+              nuevos al abrir la app).
+            * GUIA_DESARROLLADOR.md / PUBLICAR_APK.md (subir APK a Releases).
+2026-11-26  Compilación v1.1 (versionCode 2): tests dominio 10/10 OK;
+            instalador\RandMusic.apk + web\descargas\RandMusic.apk (2,6 MB,
+            firmado con reproductor-release.jks, SHA-256 331d6eac…). PC con
+            poca RAM: usar --no-daemon -Dorg.gradle.workers.max=1.
+2026-11-26  DonationInfo.kt con datos reales (CVU Mercado Pago, validado) y
+            nuevo APK v1.1 compilado y copiado a instalador\ y web\descargas\.
+2026-11-26  FORMATOS FLAC y DSD (pedido: "agregar flac y dsd").
+            * FLAC ya funcionaba (decodificador de Android 8.1+, hasta 24/192).
+              Solo se documentó.
+            * DSD (.dsf/.dff): Android no los indexa ni decodifica.
+              - :domain audio/dsd/ (DsdParser, Id3Reader, DsdToPcmConverter) +
+                DsdTest (7 tests). Tests dominio 17/17 OK.
+              - :player DsdExtractor registrado en PlaybackService.
+              - :data DsdDataSource (carpetas SAF + enrich de MediaStore);
+                MediaStoreMusicRepository combina ambos (dedupe título|álbum|
+                duración). Settings.musicFolders (DataStore stringSet
+                "music_folders"), add/removeMusicFolder; casos de uso
+                Observe/Add/RemoveMusicFolder (+fachada MusicFolderUseCases).
+              - :app MusicFoldersScreen (ruta "folders").
+              No soportado: DST comprimido, salida DSD nativa/DoP.
+            compileDebugKotlin OK. APK release NO generado todavía.
+            PENDIENTE: probar con archivos .dsf/.dff reales en un teléfono.
+2026-11-26  APK release con FLAC/DSD compilado (v1.1, versionCode 2 sin cambiar):
+            tests 17/17 OK; instalador\RandMusic.apk + web\descargas\ (2,6 MB,
+            llave reproductor-release.jks). Build tardó ~28 min (--no-daemon,
+            workers.max=1).
+2026-11-27  VERSIÓN 1.2 (versionCode 3) para publicar: FLAC/DSD + carpetas de
+            música. Tests 17/17 OK; instalador\RandMusic.apk + web\descargas\
+            (firmado reproductor-release.jks, SHA-256 331d6eac…). PUBLICAR_APK.md
+            usa tag v1.2.
+2026-11-29  fix3.txt:
+            * VIDEOS: biblioteca (Todos A-Z / Carpetas, miniaturas con
+              coil-video) + reproductor a pantalla completa (ExoVideoPlayer
+              propio en :player, SurfaceView, orientación automática, doble
+              toque ±10 s, velocidad, repetir, controles que se ocultan).
+              Al empezar un video se pausa la música (PlayVideosUseCase).
+              Permiso READ_MEDIA_VIDEO; Activity con configChanges.
+              Ver mapa de archivos (fix3) y docs/FUNCIONALIDADES.md §16.
+            * RADIO FM/AM: NO se agregó. Se explicó que Android no deja usar el
+              sintonizador FM a apps comunes (y casi no hay AM); el usuario
+              eligió no agregarla.
+            Tests dominio 21/21 OK (+VideoTest 4). :app:compileDebugKotlin OK
+            (15 min, --no-daemon workers.max=1). APK NO generado todavía;
+            versionCode sigue en 3 (subir a 4 / "1.3" al publicar).
+            PENDIENTE: probar videos en un teléfono real.
+2026-11-29  PANTALLA DE BLOQUEO con más detalles (pedido del usuario):
+            "Artista · Álbum · Año" bajo el título, portada siempre (CD de
+            respaldo vía FallbackArtworkLoader), botones Aleatorio y Repetir
+            con estado (comandos propios en PlaybackService), ícono propio de
+            notificación, metadata extra (género, pista, artista del álbum).
+            Artista real en extras (EXTRA_ARTIST). compileDebugKotlin OK, sin
+            advertencias nuevas. APK NO generado. PENDIENTE: probar en teléfono
+            (el aspecto varía por marca/versión de Android).
+2026-11-29  Imagen por defecto del disco REDISEÑADA con más detalle (pedido del
+            usuario): fondo con degradé + resplandor verde, sombra, disco plateado
+            radial, tornasol arcoíris (gradient sweep), 10 surcos, 2 reflejos de
+            luz, canto, aro de plástico transparente, anillo de apilado, agujero
+            y nota musical verde en la esquina. Mismo dibujo en
+            app/.../ic_cd_default.xml y player/.../player_default_artwork.xml.
+            processDebugResources OK. Vista previa SVG aproximada en el
+            scratchpad de la sesión (vista-previa-cd.svg).
+2026-11-29  VERSIÓN 1.3 (versionCode 4): build.gradle.kts y PUBLICAR_APK.md (tag
+            v1.3) actualizados. La compilación release con compilar-apk.ps1 se
+            CORTÓ en minifyReleaseWithR8 por falta de RAM en la PC (Claude Code
+            detuvo el proceso). APK 1.3 NO generado: instalador\RandMusic.apk
+            sigue siendo el 1.2. Al reintentar: cerrar el daemon de Gradle,
+            cerrar otros programas y usar --no-daemon -Dorg.gradle.workers.max=1
+            (el script usa daemon; GRADLE_OPTS no alcanzó).
+2026-11-29  APK 1.3 (versionCode 4) GENERADO: videos + pantalla de bloqueo con
+            más detalles + nuevo disco por defecto. Tests dominio 21/21 OK
+            (up-to-date). instalador\RandMusic.apk + web\descargas\ (2,6 MB,
+            firmado reproductor-release.jks, SHA-256 3b5ea4ca…ee123fba).
+            Build OK en 18m 42s con JDK/SDK/gradle-home portables de
+            scratchpad b81e6db3…\tools (JAVA_HOME=tools\jdk\jdk-17.0.21.1+2,
+            GRADLE_USER_HOME=tools\gradle-home), --no-daemon
+            -Dorg.gradle.workers.max=1. OJO: Android Studio NO está instalado
+            (compilar-apk.ps1 falla sin JAVA_HOME). PENDIENTE: publicar tag
+            v1.3 (PUBLICAR_APK.md) y probar en teléfono.
+2026-11-29  WEB actualizada para la 1.3 (web/index.html): tarjeta nueva
+            "También tus videos" (quedan 9 tarjetas, grilla 3x3), DSD en
+            formatos, carpetas de música en biblioteca, pantalla de bloqueo
+            en "Siempre a mano", intro menciona videos. APK nuevo ya en
+            web\descargas\. NO hay repositorio git en la carpeta: el sitio
+            online (GitHub Pages) NO se actualizó; hay que subir los cambios.

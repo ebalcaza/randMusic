@@ -1,0 +1,37 @@
+vamos a crear un reproductor de musica, que acepte varios formatos, como mp3, .wav, etc.
+El reprductor organizara la musica que se encuentra en la memoria del telefono. Sera para
+dispositivos moviles, como telefonos celulares, android.
+
++tendra diferentes formas de visualizar las canciones, todas las canciones ordenadas alfabeticamente,
+por disco o album, por artistas, y por genero, tambien el usuario podra crear sus propias listas(agregando canciones
+a ella).
+
++la vista principal mostrara los comandos basicos para un reproductor de musica, play, stop, siguiente, anterior,
+retroceder, adelantar. activacion de modo aleatorio, o repetir la misma cancion indefinidamente. Los controles del volumen,
+un boton que lleve a la seccion de ecualizacion(ella tendra ecualizaciones predefinidas, o el usuario podra hacer la propia),
+y la navegacion a las diferentes formas de ver las canciones.
+
++cuando seleccione el modo aleatorio, siempre saldra un orden diferente de la lista de canciones que esta seleccionada.
+una lista de canciones puede ser todas las canciones, o un album o disco en particular, o una lista propia.
+
++tendra varios modelos de color la interfaz, priorizando y siendo el predeterminado el modo oscuro(negro, verde, gris, blanco),
+el modo claro, modo red, modo blue, modo green, modo yellow, y modo pink. Todos los modos deben tener mas de 4 colores. y deberan
+usar degrades, colores complementarios u opuestos, y demas para lograr la mejor vista.
+
++todas las listas deberan alternar su color de fondo.
++las listas que muestran las canciones debera mostrar el #, el nombre, la banda creadora, los minutos de duracion.
++las listas que mnuestran las canciones por album o disco tendran la imagen del disco si esta disponible o sino una imagen
+predeterminada con el logo de un disco compacto, el nombre del disco y el nombre de la banda, año de publicacion si estuviera disponible y
+sino no mostrarlo.
+
++la vista de reproduccion mostrar un grafico de ondas moviendose con la musica, pudiendo elegir cambiarlo por la imagen
+del album o la imagen predeterminada si no tuviera imagen. O un grafico de barras que se mueve con la musica. 
+
++a la lista creada por el usuario, se le podra agregar un nombre, y agregar o quitar canciones, para luego reproducirla.
+
++crearas un archivo instalador para poder compartir e instalar el reproductor.
++documentaras todo lo hecho de manera simple y dejaras comentarios en el codigo, con explicacion de lo echo, y con sugerencias,
+o tips para hacer cambios o agregar codigo en un futuro.
+
+
+

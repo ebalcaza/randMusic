@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Permisos que necesita la capa de datos (se fusionan con el manifest de :app).
+     Leer la música: Android 13+ usa READ_MEDIA_AUDIO; versiones anteriores
+     usan READ_EXTERNAL_STORAGE (que también cubre los videos).
+     Leer los videos (fix3): Android 13+ usa READ_MEDIA_VIDEO. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+</manifest>

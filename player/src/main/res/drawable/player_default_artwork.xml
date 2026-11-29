@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Portada por defecto en la PANTALLA DE BLOQUEO y la notificación.
+COPIA EXACTA del dibujo de app/src/main/res/drawable/ic_cd_default.xml
+(:player no puede usar recursos de :app). Si cambiás uno, copiá el otro.
+La descripción de cada capa está en ese archivo.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+
+    <!-- 1. Fondo -->
+    <path android:pathData="M0,0h200v200h-200z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear"
+                android:startX="0" android:startY="0" android:endX="200" android:endY="200">
+                <item android:offset="0" android:color="#FF24302F" />
+                <item android:offset="1" android:color="#FF0D1314" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M0,0h200v200h-200z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial"
+                android:centerX="40" android:centerY="30" android:gradientRadius="150">
+                <item android:offset="0" android:color="#331DB954" />
+                <item android:offset="1" android:color="#001DB954" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- 2. Sombra del disco -->
+    <path android:pathData="M103,10a94,94 0,1 1,0 188a94,94 0,1 1,0 -188z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial"
+                android:centerX="103" android:centerY="104" android:gradientRadius="94">
+                <item android:offset="0.84" android:color="#80000000" />
+                <item android:offset="1" android:color="#00000000" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- 3. Disco plateado -->
+    <path android:pathData="M100,16a84,84 0,1 1,0 168a84,84 0,1 1,0 -168z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial"
+                android:centerX="92" android:centerY="88" android:gradientRadius="96">
+                <item android:offset="0" android:color="#FFEEF1F0" />
+                <item android:offset="0.6" android:color="#FFC3CAC7" />
+                <item android:offset="1" android:color="#FF8E9793" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- 4. Reflejo tornasolado (arcoíris que gira) -->
+    <path android:pathData="M100,16a84,84 0,1 1,0 168a84,84 0,1 1,0 -168z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="sweep" android:centerX="100" android:centerY="100">
+                <item android:offset="0" android:color="#5534C3FF" />
+                <item android:offset="0.14" android:color="#55A66BFF" />
+                <item android:offset="0.28" android:color="#55FF5FA2" />
+                <item android:offset="0.42" android:color="#55FFC94D" />
+                <item android:offset="0.57" android:color="#551DB954" />
+                <item android:offset="0.71" android:color="#5534C3FF" />
+                <item android:offset="0.85" android:color="#55FF5FA2" />
+                <item android:offset="1" android:color="#5534C3FF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- 5. Surcos (zona grabada, entre radio 38 y 82) -->
+    <path android:strokeColor="#26000000" android:strokeWidth="0.6"
+        android:pathData="M100,18a82,82 0,1 1,0 164a82,82 0,1 1,0 -164z" />
+    <path android:strokeColor="#1AFFFFFF" android:strokeWidth="0.6"
+        android:pathData="M100,23a77,77 0,1 1,0 154a77,77 0,1 1,0 -154z" />
+    <path android:strokeColor="#22000000" android:strokeWidth="0.6"
+        android:pathData="M100,28a72,72 0,1 1,0 144a72,72 0,1 1,0 -144z" />
+    <path android:strokeColor="#1AFFFFFF" android:strokeWidth="0.6"
+        android:pathData="M100,33a67,67 0,1 1,0 134a67,67 0,1 1,0 -134z" />
+    <path android:strokeColor="#22000000" android:strokeWidth="0.6"
+        android:pathData="M100,39a61,61 0,1 1,0 122a61,61 0,1 1,0 -122z" />
+    <path android:strokeColor="#1AFFFFFF" android:strokeWidth="0.6"
+        android:pathData="M100,45a55,55 0,1 1,0 110a55,55 0,1 1,0 -110z" />
+    <path android:strokeColor="#22000000" android:strokeWidth="0.6"
+        android:pathData="M100,51a49,49 0,1 1,0 98a49,49 0,1 1,0 -98z" />
+    <path android:strokeColor="#1AFFFFFF" android:strokeWidth="0.6"
+        android:pathData="M100,57a43,43 0,1 1,0 86a43,43 0,1 1,0 -86z" />
+    <!-- Separación entre "pistas" (un surco más marcado) -->
+    <path android:strokeColor="#33000000" android:strokeWidth="1"
+        android:pathData="M100,36a64,64 0,1 1,0 128a64,64 0,1 1,0 -128z" />
+    <path android:strokeColor="#33000000" android:strokeWidth="1"
+        android:pathData="M100,48a52,52 0,1 1,0 104a52,52 0,1 1,0 -104z" />
+
+    <!-- 6. Reflejos de luz opuestos -->
+    <path android:pathData="M100,100 L121.7,18.9 A84,84 0,0 1,159.4,40.6 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear"
+                android:startX="100" android:startY="100" android:endX="142" android:endY="26">
+                <item android:offset="0.3" android:color="#00FFFFFF" />
+                <item android:offset="1" android:color="#B3FFFFFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M100,100 L78.3,181.1 A84,84 0,0 1,40.6,159.4 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear"
+                android:startX="100" android:startY="100" android:endX="58" android:endY="174">
+                <item android:offset="0.3" android:color="#00FFFFFF" />
+                <item android:offset="1" android:color="#80FFFFFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- 7. Borde exterior (canto del disco) -->
+    <path android:strokeColor="#FF6E7773" android:strokeWidth="1.5"
+        android:pathData="M100,16.75a83.25,83.25 0,1 1,0 166.5a83.25,83.25 0,1 1,0 -166.5z" />
+    <path android:strokeColor="#66FFFFFF" android:strokeWidth="0.6"
+        android:pathData="M100,18.4a81.6,81.6 0,1 1,0 163.2a81.6,81.6 0,1 1,0 -163.2z" />
+
+    <!-- 8. Centro: fin de la zona grabada, aro transparente y anillo de apilado -->
+    <path android:fillColor="#FFB4BCB8"
+        android:pathData="M100,62a38,38 0,1 1,0 76a38,38 0,1 1,0 -76z" />
+    <path android:strokeColor="#40000000" android:strokeWidth="0.8"
+        android:pathData="M100,62a38,38 0,1 1,0 76a38,38 0,1 1,0 -76z" />
+    <path android:pathData="M100,72a28,28 0,1 1,0 56a28,28 0,1 1,0 -56z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear"
+                android:startX="76" android:startY="76" android:endX="124" android:endY="124">
+                <item android:offset="0" android:color="#FFE4ECEA" />
+                <item android:offset="0.5" android:color="#FFAEB9B5" />
+                <item android:offset="1" android:color="#FFD5DDDA" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:strokeColor="#59FFFFFF" android:strokeWidth="0.8"
+        android:pathData="M100,72.5a27.5,27.5 0,1 1,0 55a27.5,27.5 0,1 1,0 -55z" />
+    <!-- Anillo de apilado (relieve) -->
+    <path android:strokeColor="#40000000" android:strokeWidth="1.2"
+        android:pathData="M100,84a16,16 0,1 1,0 32a16,16 0,1 1,0 -32z" />
+    <path android:strokeColor="#80FFFFFF" android:strokeWidth="0.8"
+        android:pathData="M100,85.5a14.5,14.5 0,1 1,0 29a14.5,14.5 0,1 1,0 -29z" />
+
+    <!-- 9. Agujero central (deja ver el fondo) -->
+    <path android:fillColor="#FF151C1D"
+        android:pathData="M100,92.5a7.5,7.5 0,1 1,0 15a7.5,7.5 0,1 1,0 -15z" />
+    <path android:strokeColor="#FF6E7773" android:strokeWidth="1"
+        android:pathData="M100,92.5a7.5,7.5 0,1 1,0 15a7.5,7.5 0,1 1,0 -15z" />
+
+    <!-- 10. Nota musical en la esquina (verde RandMusic) -->
+    <group android:translateX="170" android:translateY="168" android:scaleX="1.1" android:scaleY="1.1">
+        <path android:fillColor="#CC1DB954"
+            android:pathData="M12,3v10.55c-0.59,-0.34 -1.27,-0.55 -2,-0.55 -2.21,0 -4,1.79 -4,4s1.79,4 4,4 4,-1.79 4,-4V7h4V3h-6z" />
+    </group>
+</vector>

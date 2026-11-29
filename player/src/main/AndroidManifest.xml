@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Manifest del módulo :player (se fusiona con el de :app al compilar).
+Declara el servicio de reproducción y los permisos de audio.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- El visualizador (ondas/barras) usa la clase Visualizer de Android,
+         que exige este permiso aunque NO graba el micrófono: solo "mira"
+         la salida de audio de la propia app. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!-- Música con la pantalla apagada + notificación con controles. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!-- Ecualizador / refuerzo de graves. -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+
+    <application>
+        <service
+            android:name="com.reproductor.musica.player.service.PlaybackService"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

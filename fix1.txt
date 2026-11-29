@@ -1,0 +1,22 @@
+sitio web:
++vas a crear un sitio web sensillo, para poder desplegar en github pages.
++el sitio sera la presentacion de rand music, y agregaremos una presentacion y descripcion del reproductor de musica,
+y la posibilidad de descargarlo para android.
+
++el sitio mostrara las caracteristiccas del sistema y porque es mejor.por ejemplo, podes personalizar los colores
+de la interfaz. la opcion de musica aleatoria nunca devuelve la misma lista, entonces tu musica siemnpre se mezcla diferente,
+y cosas asi.
+
+nuevas funcionalidades:
++vas a agregar una opcion para que el usuario elija 5 colores personalizados, para generarle un modo de colores personalizado.
+
+
+estilos:
++vamos a agregar borders a las diferentes secciones de la interfaz, recuadrando con criterio, por ejemplo
+en la vista de reproduccion, agrupar todos los botones de comandos(play,stop,preview,control de volumen, etc) y recuadrarlos.
+agrupar con criterio.
+
++los recuadros deberan tener fondos con colores transparentes blueray, para que se vea el fondo con efecto "borroso"
+
++vas a usar fondos, tipo mosaicos con figuras musicales sutiles, para que el contenido principal siempre resalte. los mosaicos
+deberan tener diferentes imagenes.

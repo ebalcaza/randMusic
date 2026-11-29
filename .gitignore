@@ -1,0 +1,17 @@
+# Archivos generados al compilar
+build/
+.gradle/
+.kotlin/
+*.iml
+.idea/
+local.properties
+captures/
+
+# Llave de firma y contraseñas: NUNCA subir a un repositorio público
+*.jks
+*.keystore
+keystore.properties
+LLAVE-FIRMA.md
+
+# Notas locales
+1.txt

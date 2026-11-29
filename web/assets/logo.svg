@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" role="img" aria-label="RandMusic">
+  <!-- Mismo dibujo que el ícono de la app (app/src/main/res/drawable/ic_launcher_*.xml) -->
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1DB954"/>
+      <stop offset="1" stop-color="#0B4F6C"/>
+    </linearGradient>
+  </defs>
+  <rect x="18" y="18" width="72" height="72" rx="18" fill="url(#g)"/>
+  <g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round">
+    <path d="M38,42 C54,42 58,66 74,66"/>
+    <path d="M38,66 C54,66 58,42 74,42"/>
+  </g>
+  <g fill="#fff">
+    <path d="M71,34.5 L83,42 L71,49.5 Z"/>
+    <path d="M71,58.5 L83,66 L71,73.5 Z"/>
+    <circle cx="33" cy="42.5" r="6.5"/>
+    <rect x="36" y="28" width="3.5" height="14"/>
+    <circle cx="33" cy="66" r="6.5"/>
+    <rect x="26.5" y="66" width="3.5" height="13"/>
+  </g>
+</svg>

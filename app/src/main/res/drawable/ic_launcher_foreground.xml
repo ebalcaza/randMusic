@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Primer plano del ícono RandMusic: dos flechas de "aleatorio" que se
+     cruzan y nacen de dos notas musicales (Rand + Music).
+     El área visible segura es el círculo central de 66dp dentro de 108dp.
+     También se usa como ícono monocromo (Android 13+, íconos temáticos). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Flecha que baja (de la nota de arriba hacia abajo a la derecha) -->
+    <path
+        android:pathData="M38,42 C54,42 58,66 74,66"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+    <!-- Flecha que sube (de la nota de abajo hacia arriba a la derecha) -->
+    <path
+        android:pathData="M38,66 C54,66 58,42 74,42"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+
+    <!-- Puntas de flecha -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M71,34.5 L83,42 L71,49.5 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M71,58.5 L83,66 L71,73.5 Z" />
+
+    <!-- Nota de arriba: cabeza + plica hacia arriba -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M33,36a6.5,6.5 0,1 1,0 13a6.5,6.5 0,1 1,0 -13z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M36,42 L39.5,42 L39.5,28 L36,28 Z" />
+
+    <!-- Nota de abajo: cabeza + plica hacia abajo -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M33,59.5a6.5,6.5 0,1 1,0 13a6.5,6.5 0,1 1,0 -13z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M26.5,66 L30,66 L30,79 L26.5,79 Z" />
+</vector>

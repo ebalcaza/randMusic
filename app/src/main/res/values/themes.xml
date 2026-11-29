@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Tema base de la ventana Android (solo se ve un instante al abrir la app,
+antes de que Compose dibuje). Los colores reales de la interfaz están en
+ui/theme/AppThemes.kt.
+-->
+<resources>
+    <style name="Theme.RandMusic" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/splash_background</item>
+        <item name="android:statusBarColor">@color/splash_background</item>
+        <item name="android:navigationBarColor">@color/splash_background</item>
+    </style>
+</resources>

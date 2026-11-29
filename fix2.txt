@@ -1,0 +1,10 @@
++vas a crear una seccion para que los usuarios puedan colaborar con el equipo de desarrollo,
+haciendo una transferencia, a un cbu en particular, a nombre de X persona. facilmente editable en el codigo.
+el sistema brindara textos de informacion al usuario para ayudarlo a a interpretar el cbu, y como puede hacerle una transferencia
+bancaria. La transferencia tendra un valor a eleccion, ya que el sistema es libre y gratuito, pero todas las colaboraciones de dinero
+son bienvenidas.
+
++habra un modo aleatorio tambien para los colores de los temas personalizados.
+
++crearas un archivo, md, guia, con las instrucciones para subir mi apk a algun lado para que puedan descargarlo desde el link
+de la pagina web publicada en github.
